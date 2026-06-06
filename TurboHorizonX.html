@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Turbo Horizon X</title>
+
+<style>
+body{
+ margin:0;
+ overflow:hidden;
+ background:#87ceeb;
+}
+
+#hud{
+ position:fixed;
+ top:20px;
+ left:20px;
+ color:white;
+ font-size:25px;
+ z-index:5;
+}
+</style>
+
+</head>
+
+<body>
+
+<div id="hud">
+Score: <span id="score">0</span>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+
+let scene = new THREE.Scene();
+
+let camera = new THREE.PerspectiveCamera(
+75,
+window.innerWidth/window.innerHeight,
+0.1,
+1000
+);
+
+
+let renderer = new THREE.WebGLRenderer();
+
+renderer.setSize(
+window.innerWidth,
+window.innerHeight
+);
+
+document.body.appendChild(renderer.domElement);
+
+
+// الضوء
+
+let light = new THREE.DirectionalLight(
+0xffffff,
+2
+);
+
+light.position.set(0,10,10);
+scene.add(light);
+
+
+// الطريق
+
+let road = new THREE.Mesh(
+
+new THREE.BoxGeometry(10,0.2,200),
+
+new THREE.MeshLambertMaterial({
+color:0x222222
+})
+
+);
+
+scene.add(road);
+
+road.position.y=-0.1;
+
+
+
+// السيارة
+
+let car = new THREE.Mesh(
+
+new THREE.BoxGeometry(2,1,4),
+
+new THREE.MeshLambertMaterial({
+color:0xff0000
+})
+
+);
+
+
+car.position.y=0.5;
+
+scene.add(car);
+
+
+
+// عوائق
+
+let blocks=[];
+
+
+function addBlock(){
+
+let block=new THREE.Mesh(
+
+new THREE.BoxGeometry(2,2,2),
+
+new THREE.MeshLambertMaterial({
+color:0x0000ff
+})
+
+);
+
+
+block.position.set(
+Math.random()*6-3,
+1,
+-80
+);
+
+
+scene.add(block);
+
+blocks.push(block);
+
+}
+
+
+setInterval(addBlock,2000);
+
+
+
+// تحكم
+
+let left=false;
+let right=false;
+
+document.onkeydown=e=>{
+
+if(e.key=="ArrowLeft")
+left=true;
+
+if(e.key=="ArrowRight")
+right=true;
+
+};
+
+
+document.onkeyup=e=>{
+
+if(e.key=="ArrowLeft")
+left=false;
+
+if(e.key=="ArrowRight")
+right=false;
+
+};
+
+
+
+// اللعبة
+
+let score=0;
+
+
+function loop(){
+
+requestAnimationFrame(loop);
+
+
+if(left)
+car.position.x-=0.08;
+
+
+if(right)
+car.position.x+=0.08;
+
+
+car.position.z-=0.5;
+
+
+
+camera.position.set(
+car.position.x,
+4,
+car.position.z+10
+);
+
+
+camera.lookAt(car.position);
+
+
+
+blocks.forEach(b=>{
+
+b.position.z+=0.5;
+
+
+if(
+car.position.distanceTo(b.position)<2
+){
+
+alert("Game Over");
+location.reload();
+
+}
+
+
+});
+
+
+
+score++;
+
+document.getElementById("score")
+.innerHTML=score;
+
+
+renderer.render(
+scene,
+camera
+);
+
+}
+
+
+loop();
+
+</script>
+
+</body>
+</html>
